@@ -26,6 +26,7 @@ The app is an [Electron](https://www.electronjs.org/docs/latest) app with two wi
 ```
 src/
   cli.ts                    the eztp command
+  shortcut.ts               eztp --shortcut
   preload.cts               the only link between the windows and the main process
   shared/types.ts           settings and the messages the windows and main process exchange
   main/

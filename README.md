@@ -64,36 +64,21 @@ The side wheel and middle click need this permission. Everything else works with
 
 ## Create a desktop shortcut
 
-### Windows
+Install globally, then run:
 
-Install globally and run `eztp` once. Then paste this into PowerShell:
-
-```powershell
-$app = "$(npm root -g)\@wztechs\eztp"
-$s = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\EZ Teleprompter.lnk")
-$s.TargetPath = "$app\node_modules\electron\dist\electron.exe"
-$s.Arguments = "`"$app`""
-$s.Save()
+```
+eztp --shortcut
 ```
 
-Double-click **EZ Teleprompter** on your desktop to start. You can also:
+Double-click **EZ Teleprompter** on your desktop to start. On a Mac, you can close the Terminal window it opens.
+
+If the shortcut stops working, for example after you switch Node versions with a tool like nvm, install `eztp` again and rerun the command.
+
+On Windows, you can also:
 
 - **Pin it:** right-click the shortcut and choose **Pin to Start**.
 - **Start it with Windows:** press `Win+R`, enter `shell:startup`, and copy the shortcut into that folder.
 - **Open it with a key:** right-click the shortcut, choose **Properties**, and set **Shortcut key**.
-
-If you switch Node versions with a tool like nvm, install `eztp` again and recreate the shortcut.
-
-### Mac
-
-Install globally, then paste this into Terminal:
-
-```sh
-printf '#!/bin/zsh -il\neztp\n' > ~/Desktop/"EZ Teleprompter.command"
-chmod +x ~/Desktop/"EZ Teleprompter.command"
-```
-
-Double-click **EZ Teleprompter.command** on your desktop to start. You can close the Terminal window it opens.
 
 ## How to use
 
