@@ -1,0 +1,112 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* keeps the background on <body>, so its opacity and rounded corners apply */
+html {
+  contain: paint;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  user-select: none;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.4;
+  background: color-mix(in srgb, var(--bg) var(--bg-opacity), transparent);
+  color: var(--text);
+}
+
+#grip {
+  flex: none;
+  height: 16px; /* GRIP_HEIGHT in main/geometry.ts */
+  -webkit-app-region: drag;
+}
+
+#grip::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 4px;
+  margin: 6px auto;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .4;
+}
+
+#script {
+  flex: 1;
+  overflow: hidden auto;
+  padding: 0 24px;
+  scrollbar-width: none;
+  overflow-wrap: anywhere;
+}
+
+/* lets the last line reach the top */
+#script::after {
+  content: "";
+  display: block;
+  height: 70vh;
+}
+
+#script.plain {
+  white-space: pre-wrap;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+pre,
+blockquote,
+table {
+  margin: 0 0 .5em;
+}
+
+h1 {
+  font-size: 1.5em;
+}
+
+h2 {
+  font-size: 1.3em;
+}
+
+h3 {
+  font-size: 1.15em;
+}
+
+pre {
+  white-space: pre-wrap;
+}
+
+blockquote {
+  border-left: 4px solid;
+  padding-left: .6em;
+  opacity: .85;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid;
+  padding: .1em .4em;
+}
+
+a {
+  color: inherit;
+  pointer-events: none;
+}
+
+body:not(.mac) .mac-only {
+  display: none;
+}

@@ -1,0 +1,24 @@
+name: Publish to npm
+
+# Uses npm trusted publishing (OIDC), so there is no npm token to store.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  id-token: write # lets npm verify this repository and workflow
+  contents: read
+
+jobs:
+  publish:
+    runs-on: windows-latest # the package does not support Linux
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24 # trusted publishing needs npm 11.5.1 or later
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - run: npm publish

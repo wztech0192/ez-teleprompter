@@ -1,0 +1,54 @@
+{
+  "name": "@wztools/eztp",
+  "productName": "easy-teleprompter",
+  "version": "1.0.0",
+  "description": "Floating, click-through teleprompter for Windows and Mac",
+  "author": "Wei Zheng",
+  "license": "MIT",
+  "homepage": "https://github.com/weijie0192/easy-teleprompter#readme",
+  "bugs": {
+    "url": "https://github.com/weijie0192/easy-teleprompter/issues"
+  },
+  "type": "module",
+  "keywords": [
+    "teleprompter",
+    "electron",
+    "overlay",
+    "markdown",
+    "presentation"
+  ],
+  "main": "dist/main/index.js",
+  "bin": {
+    "eztp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.js"
+  ],
+  "scripts": {
+    "build": "node scripts/prepare-dist.js && tsc",
+    "start": "npm run build && electron .",
+    "test": "npm run build && node --test \"dist/**/*.test.js\"",
+    "prepack": "npm run build",
+    "test:smoke": "npm run build && electron -r ./scripts/smoke-test.cjs ."
+  },
+  "os": [
+    "win32",
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "electron": "^45.8.0",
+    "marked": "^18.4.2",
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  }
+}

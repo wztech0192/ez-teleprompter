@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Teleprompter controls</title>
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel.js"></script>
+</head>
+<!-- Do not use title tooltips, <select> or <input type=color> here.
+     They open separate windows, which people would see during screen sharing. -->
+<body>
+  <section id="files" class="sheet" aria-label="Open a file" hidden>
+    <button id="browse">Browse…</button>
+    <div id="recent"></div>
+  </section>
+
+  <section id="settings" class="sheet" aria-label="Settings" hidden>
+    <label>Text size <input type="range" id="fontSize" min="14" max="96"></label>
+    <div>
+      Text color
+      <div class="colors">
+        <input type="text" id="textColor" aria-label="Text color, hex" maxlength="7" spellcheck="false">
+      </div>
+    </div>
+    <div>
+      Overlay color
+      <div class="colors">
+        <input type="text" id="bgColor" aria-label="Overlay color, hex" maxlength="7" spellcheck="false">
+      </div>
+    </div>
+    <label>Global opacity <input type="range" id="opacity" min="10" max="100"></label>
+    <label>Preset global opacity <input type="range" id="presetOpacity" min="5" max="100"></label>
+    <label>Text opacity <input type="range" id="textOpacity" min="10" max="100"></label>
+    <label>Overlay opacity <input type="range" id="bgOpacity" min="5" max="100"></label>
+    <label>Overlay width <input type="range" id="width" min="200"></label>
+    <label>Overlay height <input type="range" id="height" min="100"></label>
+    <label>Scroll up hotkey <input type="text" id="keyUp" readonly></label>
+    <label>Scroll down hotkey <input type="text" id="keyDown" readonly></label>
+    <label>Show/hide hotkey <input type="text" id="keyToggle" readonly></label>
+    <label>Preset opacity hotkey <input type="text" id="keyPreset" readonly></label>
+    <label><input type="checkbox" id="sideScroll"> Left/right scroll moves text</label>
+    <label><input type="checkbox" id="middleClick"> Middle click shows/hides text</label>
+    <p class="mac-only">On a Mac, people can see this app when you share your whole screen. Share a single window instead.</p>
+    <div id="error" role="status"></div>
+    <div id="picker" popover>
+      <div id="shade"><div id="dot"></div></div>
+      <input type="range" id="hue" min="0" max="360" aria-label="Hue">
+    </div>
+  </section>
+
+  <nav aria-label="Teleprompter">
+    <div id="grip"></div>
+    <button id="up"><span class="icon">▲</span>Up</button>
+    <button id="down"><span class="icon">▼</span>Down</button>
+    <button id="toggle"><span class="icon">◉</span><span id="toggleText">Hide</span></button>
+    <button id="paste"><span class="icon">⎘</span>Paste</button>
+    <button id="openFiles" aria-expanded="false"><span class="icon">▤</span>Open</button>
+    <button id="openSettings" aria-expanded="false"><span class="icon">⚙</span>Style</button>
+    <button id="quit"><span class="icon">✕</span>Quit</button>
+  </nav>
+</body>
+</html>
