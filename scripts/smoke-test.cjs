@@ -51,7 +51,9 @@ async function run() {
   });
 
   await click('down');
-  await eventually('scrolls', async () => (await scrollTop()) > 50);
+  const threeLines = 3 * 32 * 1.4; // default text size and line height
+  // Waits for the smooth scroll to end, which would otherwise move the text during the next checks.
+  await eventually('Down scrolls three lines', async () => Math.abs((await scrollTop()) - threeLines) < 1);
 
   await eventually('progress bar follows the text', async () =>
     Math.abs((await inPanel(`document.getElementById('progress').valueAsNumber`)) - (await scrollTop())) < 1);
