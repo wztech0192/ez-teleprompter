@@ -6,11 +6,17 @@ on:
     tags: ['v*']
 
 permissions:
-  id-token: write # lets npm verify this repository and workflow
   contents: read
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   publish:
+    needs: test # nothing is published if a test fails on either system
+    permissions:
+      id-token: write # lets npm verify this repository and workflow
+      contents: read
     runs-on: windows-latest # the package does not support Linux
     steps:
       - uses: actions/checkout@v6
@@ -20,5 +26,4 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - run: npm ci
-      - run: npm test
       - run: npm publish

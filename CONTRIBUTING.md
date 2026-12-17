@@ -62,7 +62,7 @@ The main process owns all state. The panel sends **commands** to it (`Commands` 
 
 ## Releasing
 
-[publish.yml](.github/workflows/publish.yml) publishes to npm when you push a version tag. It uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no token to store.
+[publish.yml](.github/workflows/publish.yml) publishes to npm when you push a version tag, once the tests pass on Windows and macOS. It uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no token to store.
 
 Set up once (replace `OWNER/REPO`):
 
@@ -87,3 +87,5 @@ For each release after that:
 npm version patch
 git push --follow-tags
 ```
+
+If a test fails, nothing is published. Fix it, then release a new version the same way.
