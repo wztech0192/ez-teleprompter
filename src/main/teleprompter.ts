@@ -4,7 +4,7 @@ import { registerHotkeys, unregisterHotkeys, type HotkeyActions } from './hotkey
 import { startInputHook } from './input-hook.js';
 import { OverlayWindow } from './overlay-window.js';
 import { PanelWindow } from './panel-window.js';
-import { readScript, renderMarkdown } from './script.js';
+import { readScript, renderMarkdown, watchScript } from './script.js';
 import { settings, updateSettings } from './settings.js';
 
 const MAX_RECENT = 5;
@@ -16,6 +16,10 @@ export class Teleprompter {
   private readonly panel = new PanelWindow(settings.panel);
   private failedHotkeys: HotkeyName[] = [];
   private presetOn = false;
+  /** The file on show, or null for pasted text. */
+  private currentFile: string | null = null;
+  private refreshFailed = false;
+  private stopWatching = () => {};
   private hotkeyHeld = false;
   private readonly inputHookRunning: boolean;
 
@@ -31,12 +35,14 @@ export class Teleprompter {
 
   private readonly commands: { [K in keyof Commands]: (value: Commands[K]) => void } = {
     scroll: (amount) => this.scroll(amount),
+    scrolled: (position) => this.panel.send('scrolled', position),
     paste: () => this.paste(),
     browse: () => this.browse(),
     openRecent: (index) => {
       const file = settings.recent[index];
       if (file) this.openFile(file);
     },
+    refresh: () => this.refresh(),
     toggle: () => this.toggle(),
     expand: (sheet) => this.panel.expand(sheet),
     recording: (on) => {
@@ -107,7 +113,9 @@ export class Teleprompter {
 
   private async paste(): Promise<void> {
     const text = (await clipboard.readText()) || 'The clipboard has no text. Copy your script, then click Paste.';
+    this.setCurrentFile(null);
     this.showScript(renderMarkdown(text));
+    this.sendState();
   }
 
   private async browse(): Promise<void> {
@@ -116,13 +124,38 @@ export class Teleprompter {
   }
 
   private async openFile(file: string): Promise<void> {
+    this.setCurrentFile(file);
     try {
       this.showScript(await readScript(file));
     } catch (error) {
       this.showScript({ text: `Could not read ${file}\n${(error as Error).message}` });
+      this.sendState();
       return;
     }
     updateSettings({ recent: [file, ...settings.recent.filter((other) => other !== file)].slice(0, MAX_RECENT) });
+    this.sendState();
+  }
+
+  private setCurrentFile(file: string | null): void {
+    this.currentFile = file;
+    this.refreshFailed = false;
+    this.watchCurrentFile();
+  }
+
+  private watchCurrentFile(): void {
+    this.stopWatching();
+    this.stopWatching =
+      settings.autoRefresh && this.currentFile ? watchScript(this.currentFile, () => this.refresh()) : () => {};
+  }
+
+  /** Reads the file again, keeping the reader's place. If that fails, the text stays as it is. */
+  private async refresh(): Promise<void> {
+    const file = this.currentFile;
+    if (!file) return;
+    const script = await readScript(file).catch(() => null);
+    if (this.currentFile !== file) return; // another script was opened meanwhile
+    if (script) this.overlay.send('script', { ...script, keepPosition: true });
+    this.refreshFailed = !script;
     this.sendState();
   }
 
@@ -131,6 +164,10 @@ export class Teleprompter {
     // Moving either opacity slider shows its effect.
     if ('opacity' in patch) this.presetOn = false;
     if ('presetOpacity' in patch) this.presetOn = true;
+    if ('autoRefresh' in patch) {
+      this.watchCurrentFile();
+      if (settings.autoRefresh) this.refresh(); // the file may have changed since it was opened
+    }
     this.sendState();
   }
 
@@ -165,6 +202,7 @@ export class Teleprompter {
       visible: this.overlay.visible,
       shownOpacity: this.presetOn ? settings.presetOpacity : settings.opacity,
       failedHotkeys: this.failedHotkeys,
+      refresh: !this.currentFile ? 'unavailable' : this.refreshFailed ? 'failed' : 'ready',
     };
     this.overlay.send('state', state);
     this.panel.send('state', state);

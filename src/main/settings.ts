@@ -17,6 +17,7 @@ const DEFAULTS: Settings = {
   keyPreset: 'F2',
   sideScroll: true,
   middleClick: true,
+  autoRefresh: false,
   overlay: null,
   panel: null,
   recent: [],

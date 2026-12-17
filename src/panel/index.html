@@ -41,6 +41,7 @@
     <label>Preset opacity hotkey <input type="text" id="keyPreset" readonly></label>
     <label><input type="checkbox" id="sideScroll"> Left/right scroll moves text</label>
     <label><input type="checkbox" id="middleClick"> Middle click shows/hides text</label>
+    <label><input type="checkbox" id="autoRefresh"> Refresh when the file changes</label>
     <p class="mac-only">On a Mac, people can see this app when you share your whole screen. Share a single window instead.</p>
     <div id="error" role="status"></div>
     <div id="picker" popover>
@@ -51,11 +52,13 @@
 
   <nav aria-label="Teleprompter">
     <div id="grip"></div>
+    <input type="range" id="progress" min="0" max="0" step="any" value="0" aria-label="Position in the script">
     <button id="up"><span class="icon">▲</span>Up</button>
     <button id="down"><span class="icon">▼</span>Down</button>
     <button id="toggle"><span class="icon">◉</span><span id="toggleText">Hide</span></button>
     <button id="paste"><span class="icon">⎘</span>Paste</button>
     <button id="openFiles" aria-expanded="false"><span class="icon">▤</span>Open</button>
+    <button id="refresh"><span class="icon">↻</span><span id="refreshText">Refresh</span></button>
     <button id="openSettings" aria-expanded="false"><span class="icon">⚙</span>Style</button>
     <button id="quit"><span class="icon">✕</span>Quit</button>
   </nav>

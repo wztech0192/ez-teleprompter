@@ -4,10 +4,10 @@ import { FloatingWindow } from './floating-window.js';
 import { resizeFromRight } from './geometry.js';
 import { isMac } from './platform.js';
 
-const STRIP: Size = { width: 44, height: 300 };
+const STRIP: Size = { width: 60, height: 340 };
 const EXPANDED: Record<Sheet, Size> = {
-  settings: { width: 290, height: 696 },
-  files: { width: 290, height: 300 },
+  settings: { width: 306, height: 722 },
+  files: { width: 306, height: 340 },
 };
 
 /** The control strip on the right, which grows to the left to show a sheet. */

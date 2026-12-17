@@ -43,18 +43,38 @@ See [Screen sharing](#screen-sharing) for the details.
 
 Needs [Node.js](https://nodejs.org) 22.12 or later, and Windows 11, Windows 10 version 2004 or later, or a Mac.
 
-```
-npm install -g @wztechs/eztp
-eztp
-```
-
-Or run it without installing:
+The quickest way is to run it without installing:
 
 ```
 npx @wztechs/eztp
 ```
 
+Or install it, so you can start it with `eztp`:
+
+```
+npm install -g @wztechs/eztp
+eztp
+```
+
 The first run downloads Electron (over 100 MB), so it takes a little longer. You can close the terminal once the app is open.
+
+### If `eztp` doesn't work
+
+Use `npx` instead:
+
+```
+npx @wztechs/eztp
+```
+
+Include the `@wztechs/` part, because plain `eztp` on npm is someone else's package.
+
+To fix the `eztp` command itself, install the latest version again, then open a new terminal:
+
+```
+npm install -g @wztechs/eztp@latest
+```
+
+You also need to do this after you switch Node versions with a tool like nvm, because each version has its own installed commands.
 
 ### On a Mac: allow Accessibility
 
@@ -87,7 +107,10 @@ On Windows, you can also:
 - **Paste:** copy your script anywhere, then click **Paste** on the control panel. Markdown formatting works.
 - **Open:** click **Open** to browse for a `.txt` or `.md` file, or pick one of your last five files.
 
-<img src="docs/open.png" width="290" alt="The Open list with a Browse button and five recent files">
+<img src="docs/open.png" width="306" alt="The Open list with a Browse button and five recent files">
+
+- **Refresh:** edited the file in another app? Save it there, then click **Refresh** to load the changes without losing your place. If it says **Failed**, the file was moved, deleted or can't be read. Your text stays on screen.
+- **Refresh automatically:** turn on **Refresh when the file changes** under **Style**. Your text then updates within about a second each time you save the file. It's off by default.
 
 The last file you opened loads again the next time you start the app. Pasted text is not saved.
 
@@ -109,6 +132,9 @@ These work while another app, such as your slides or meeting, has focus:
 | `Ctrl+Alt+Down` / `Ctrl+Alt+Up` | Scroll three lines |
 | Roll the wheel over the control panel | Scroll the text |
 | Click **Down** / **Up** on the panel | Scroll three lines |
+| Drag the scroll bar on the panel | Jump to any part of the script |
+
+The scroll bar also shows how far through the script you are.
 
 If the side wheel does nothing, check that it is set to **Horizontal scroll** in Logi Options+. The app under the pointer also receives the scroll.
 
@@ -125,7 +151,7 @@ On a Mac keyboard, hold `fn` with `F1` and `F2`, unless you use them as standard
 
 Click **Style** to change the text size, colors, opacity, overlay size and hotkeys. To change a hotkey, click its box and press the new keys. Everything is saved as you change it.
 
-<img src="docs/style.png" width="290" alt="The Style settings: text size, colors, opacity, overlay size and hotkeys">
+<img src="docs/style.png" width="306" alt="The Style settings: text size, colors, opacity, overlay size and hotkeys">
 
 - **Global opacity** fades the text and background together. **Text opacity** and **Overlay opacity** (the background) fade them separately.
 - **Preset global opacity** is the level `F2` switches to.

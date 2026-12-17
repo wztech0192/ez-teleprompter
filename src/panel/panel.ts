@@ -6,7 +6,7 @@ import { byId, inputById } from './dom.js';
 // The ids of the inputs in index.html are the names of the settings they change.
 const SLIDERS = ['fontSize', 'opacity', 'presetOpacity', 'textOpacity', 'bgOpacity'] as const;
 const SIZE_SLIDERS = ['width', 'height'] as const;
-const SWITCHES = ['sideScroll', 'middleClick'] as const;
+const SWITCHES = ['sideScroll', 'middleClick', 'autoRefresh'] as const;
 const HOTKEYS: HotkeyName[] = ['keyUp', 'keyDown', 'keyToggle', 'keyPreset'];
 const COLORS: Record<ColorName, { pickLabel: string; presets: string[] }> = {
   textColor: { pickLabel: 'Pick text color', presets: ['#ffffff', '#ffe95c', '#7dff8a', '#7fdcff', '#000000'] },
@@ -45,6 +45,9 @@ function setUpStrip(): void {
   byId('down').onclick = () => teleprompter.send('scroll', { lines: 3 });
   byId('toggle').onclick = () => teleprompter.send('toggle');
   byId('paste').onclick = () => teleprompter.send('paste');
+  byId('refresh').onclick = () => teleprompter.send('refresh');
+  const progress = inputById('progress');
+  progress.oninput = () => teleprompter.send('scroll', { top: progress.valueAsNumber });
   byId('quit').onclick = () => teleprompter.send('quit');
   byId('openSettings').onclick = () => toggleSheet('settings');
   byId('openFiles').onclick = () => {
@@ -155,6 +158,10 @@ function setValue(name: string, value: string | number): void {
 function render(): void {
   byId('recent').replaceChildren(...state.recent.map(recentFileButton));
   byId('toggleText').textContent = state.visible ? 'Hide' : 'Show';
+  byId('refreshText').textContent = state.refresh === 'failed' ? 'Failed' : 'Refresh';
+  byId('refresh').classList.toggle('failed', state.refresh === 'failed');
+  byId<HTMLButtonElement>('refresh').disabled = state.refresh === 'unavailable';
+  inputById('progress').disabled = !state.visible; // hidden text does not scroll
 
   inputById('width').max = String(state.maxWidth);
   inputById('height').max = String(state.maxHeight);
@@ -180,4 +187,11 @@ setUpHotkeys();
 teleprompter.on('state', (newState) => {
   state = newState;
   render();
+});
+teleprompter.on('scrolled', ({ top, max, visible }) => {
+  const progress = inputById('progress');
+  if (progress.matches(':active')) return; // being dragged, so it is ahead of the text
+  progress.max = String(max);
+  progress.value = String(top);
+  progress.style.setProperty('--thumb', `${(visible / (visible + max)) * 100}%`);
 });

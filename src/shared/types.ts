@@ -29,6 +29,8 @@ export interface Settings {
   keyPreset: string;
   sideScroll: boolean;
   middleClick: boolean;
+  /** Reload the open file whenever it changes. */
+  autoRefresh: boolean;
   overlay: Bounds | null;
   /** Position of the collapsed control strip. */
   panel: Point | null;
@@ -42,7 +44,16 @@ export type ColorName = 'textColor' | 'bgColor';
 /** The part of the control panel that opens next to the strip. */
 export type Sheet = 'settings' | 'files';
 
-export type ScrollAmount = { px: number } | { lines: number };
+export type ScrollAmount = { px: number } | { lines: number } | { top: number };
+
+/** How far the script is scrolled, in pixels. */
+export interface ScrollPosition {
+  top: number;
+  max: number;
+  /** Height of the part on show. */
+  visible: number;
+}
+
 export type Script = { html: string } | { text: string };
 
 /** Everything the windows need to draw themselves. */
@@ -53,21 +64,27 @@ export interface ViewState extends Settings, Size {
   /** The opacity in use right now: `opacity` or `presetOpacity`. */
   shownOpacity: number;
   failedHotkeys: HotkeyName[];
+  /** Whether the script came from a file, and whether that file could be read again. */
+  refresh: 'unavailable' | 'ready' | 'failed';
 }
 
 /** Sent by the main process to a window. */
 export interface Messages {
   state: ViewState;
-  script: Script;
+  script: Script & { keepPosition?: boolean };
   scroll: ScrollAmount;
+  scrolled: ScrollPosition;
 }
 
-/** Sent by the control panel to the main process. */
+/** Sent by the windows to the main process. */
 export interface Commands {
   scroll: ScrollAmount;
+  /** From the overlay, passed on to the control panel. */
+  scrolled: ScrollPosition;
   paste: undefined;
   browse: undefined;
   openRecent: number;
+  refresh: undefined;
   toggle: undefined;
   expand: Sheet | null;
   /** True while a hotkey is being recorded in the panel. */

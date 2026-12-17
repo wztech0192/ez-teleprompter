@@ -2,7 +2,7 @@
 // Loaded with `electron -r`, so it runs inside the main process before the app does.
 const { app, BrowserWindow, globalShortcut } = require('electron');
 const assert = require('node:assert/strict');
-const { mkdtempSync, readFileSync, writeFileSync } = require('node:fs');
+const { mkdtempSync, readFileSync, renameSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { setTimeout: wait } = require('node:timers/promises');
@@ -39,7 +39,8 @@ async function run() {
   const overlay = find('overlay');
   const panel = find('panel');
   const inOverlay = (code) => overlay.webContents.executeJavaScript(code);
-  const click = (id) => panel.webContents.executeJavaScript(`document.getElementById('${id}').click()`);
+  const inPanel = (code) => panel.webContents.executeJavaScript(code);
+  const click = (id) => inPanel(`document.getElementById('${id}').click()`);
   const scrollTop = () => inOverlay(`document.getElementById('script').scrollTop`);
 
   await eventually('floats and asks to be hidden from capture', () =>
@@ -51,6 +52,37 @@ async function run() {
 
   await click('down');
   await eventually('scrolls', async () => (await scrollTop()) > 50);
+
+  await eventually('progress bar follows the text', async () =>
+    Math.abs((await inPanel(`document.getElementById('progress').valueAsNumber`)) - (await scrollTop())) < 1);
+  const bar = await inPanel(`(({ x, y, width, height }) => ({ x: x + width / 2, y, height }))(document.getElementById('progress').getBoundingClientRect())`);
+  const mouse = (type, part) =>
+    panel.webContents.sendInputEvent({ type, x: Math.round(bar.x), y: Math.round(bar.y + bar.height * part), button: 'left', clickCount: 1 });
+  mouse('mouseDown', 0.2);
+  mouse('mouseMove', 0.5);
+  mouse('mouseUp', 0.5);
+  const maxScroll = await inOverlay(`(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight)(document.getElementById('script'))`);
+  await eventually('dragging the progress bar scrolls', async () => Math.abs((await scrollTop()) / maxScroll - 0.5) < 0.05);
+
+  const place = await scrollTop();
+  writeFileSync(script, `# Changed\n\n${'Line\n\n'.repeat(60)}`);
+  await click('refresh');
+  await eventually('Refresh loads the changed file and keeps the place', async () =>
+    (await inOverlay(`document.querySelector('h1').textContent`)) === 'Changed' && Math.abs((await scrollTop()) - place) < 1);
+  renameSync(script, `${script}.moved`);
+  await click('refresh');
+  await eventually('a failed refresh keeps the text', async () =>
+    (await inPanel(`document.getElementById('refreshText').textContent`)) === 'Failed' &&
+    (await inOverlay(`document.querySelector('h1').textContent`)) === 'Changed');
+  renameSync(`${script}.moved`, script);
+
+  await click('autoRefresh');
+  await eventually('turning on auto-refresh catches up with the file', async () =>
+    (await inPanel(`document.getElementById('refreshText').textContent`)) === 'Refresh');
+  writeFileSync(`${script}.new`, `# Synced\n\n${'Line\n\n'.repeat(60)}`);
+  renameSync(`${script}.new`, script); // how many editors save
+  await eventually('auto-refresh loads the saved file and keeps the place', async () =>
+    (await inOverlay(`document.querySelector('h1').textContent`)) === 'Synced' && Math.abs((await scrollTop()) - place) < 1);
 
   hotkeys.get('F1')();
   await eventually('F1 hides', () => !overlay.isVisible());
@@ -66,7 +98,7 @@ async function run() {
     return Math.abs(x - strip.x) < 3 && Math.abs(y - strip.y) < 3;
   });
 
-  await panel.webContents.executeJavaScript(`window.teleprompter.send('set', { opacity: 50 })`);
+  await inPanel(`window.teleprompter.send('set', { opacity: 50 })`);
   await eventually('applies settings', async () => (await inOverlay('document.body.style.opacity')) === '0.5');
   await eventually('saves settings', () => JSON.parse(readFileSync(settingsFile, 'utf8')).opacity === 50);
 }
