@@ -1,8 +1,13 @@
 # EZ Teleprompter
 
-A floating teleprompter for Windows and Mac. Your script stays on top of every app, and you can click right through it.
+[![npm version](https://img.shields.io/npm/v/@wztechs/eztp)](https://www.npmjs.com/package/@wztechs/eztp)
 
-On Windows, people watching your shared screen or recording don't see it. **On a Mac, they can**, so [share a single window](#screen-sharing) there.
+Read your script while you present, without your audience knowing. EZ Teleprompter floats your notes on top of your slides or video call, and your mouse clicks pass through to the app underneath. The size is fully customizable, and horizontal scrolling works perfectly with a side-wheel mouse like the MX Master, so you can move through your script without leaving your slides.
+
+Works on Windows and Mac:
+
+- **Windows:** the teleprompter doesn't appear in screen shares or recordings.
+- **Mac:** the teleprompter **does** appear if you share your whole screen. To keep it private, share only your slides or browser window. [More about screen sharing](#screen-sharing)
 
 ![The teleprompter floating over a presentation, with its control panel on the right edge](docs/demo.png)
 
@@ -37,14 +42,14 @@ See [Screen sharing](#screen-sharing) for the details.
 Needs [Node.js](https://nodejs.org) 22.12 or later, and Windows 11, Windows 10 version 2004 or later, or a Mac.
 
 ```
-npm install -g @wztools/eztp
+npm install -g @wztechs/eztp
 eztp
 ```
 
 Or run it without installing:
 
 ```
-npx @wztools/eztp
+npx @wztechs/eztp
 ```
 
 The first run downloads Electron (over 100 MB), so it takes a little longer. You can close the terminal once the app is open.
@@ -62,7 +67,7 @@ The side wheel and middle click need this permission. Everything else works with
 Install globally and run `eztp` once. Then paste this into PowerShell:
 
 ```powershell
-$app = "$(npm root -g)\@wztools\eztp"
+$app = "$(npm root -g)\@wztechs\eztp"
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\EZ Teleprompter.lnk")
 $s.TargetPath = "$app\node_modules\electron\dist\electron.exe"
 $s.Arguments = "`"$app`""

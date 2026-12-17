@@ -1,5 +1,5 @@
 {
-  "name": "@wztools/eztp",
+  "name": "@wztechs/eztp",
   "productName": "easy-teleprompter",
   "version": "1.0.0",
   "description": "Floating, click-through teleprompter for Windows and Mac",
@@ -50,5 +50,9 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wztech0192/ez-teleprompter.git"
   }
 }
