@@ -2,6 +2,8 @@
 
 [![npm version](https://img.shields.io/npm/v/@wztechs/eztp)](https://www.npmjs.com/package/@wztechs/eztp)
 
+[Website](https://wztools.fyi/ez-teleprompter) · [npm package](https://www.npmjs.com/package/@wztechs/eztp)
+
 Read your script while you present, without your audience knowing. EZ Teleprompter floats your notes on top of your slides or video call, and your mouse clicks pass through to the app underneath. The size is fully customizable, and horizontal scrolling works perfectly with a side-wheel mouse like the MX Master, so you can move through your script without leaving your slides.
 
 Works on Windows and Mac:
